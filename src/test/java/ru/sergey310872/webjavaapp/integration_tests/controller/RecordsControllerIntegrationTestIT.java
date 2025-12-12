@@ -49,7 +49,7 @@ class RecordsControllerIntegrationTestIT {
                 .build();
     }
 
-//    @Test
+    @Test
     @DisplayName("GET / должен возвращаться статус 200 с данными.")
     void getRecords_ShouldReturn200WithData() throws Exception {
         List<TimePointDto> listTimePointDto = Arrays.asList(
@@ -69,7 +69,7 @@ class RecordsControllerIntegrationTestIT {
                 .andExpect(jsonPath("$[1].timestamp").value("2024-01-01T10:00:01Z"));
     }
 
-//    @Test
+    @Test
     @DisplayName("GET / должен возвращаться статус 200 с пустым списком.")
     void getRecords_ShouldReturn200WithEmptyArray() throws Exception {
         when(recordService.getTimePoints()).thenReturn(Collections.emptyList());
