@@ -38,8 +38,8 @@ public class RecordWriterService {
             while (!pointsQueue.isEmpty()) {
                 try {
                     writeToDB(pointsQueue.peek());
-                    pointsQueue.poll();
-//                    System.out.println("    record to DB  / " + pointsQueue.poll().getTimestamp());
+                    TimePointEntity timePoint = pointsQueue.poll();
+                    log.debug("    record to DB  /  {}", timePoint);
                 } catch (Exception e) {
                     log.debug("-Разорвано соединение с БД в {}", LocalDateTime.now());
                     log.warn("-Произошел сбой. Запись в БД временно недоступна: {}", e.getMessage());

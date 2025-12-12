@@ -7,6 +7,10 @@ services:
     ports:
       - '8080:8080'
     env_file: .env
+#    environment:
+#      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/timestamp_count
+#      SPRING_DATASOURCE_USERNAME: postgres
+#      SPRING_DATASOURCE_PASSWORD: password
     networks:
       - app-network
     depends_on:
@@ -16,10 +20,11 @@ services:
     image: postgres:15.3
     ports:
       - "5433:5432"
-    environment:
-      POSTGRES_DB: timestamp_count
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+    env_file: .env
+#    environment:
+#      POSTGRES_DB: timestamp_count
+#      POSTGRES_USER: postgres
+#      POSTGRES_PASSWORD: password
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

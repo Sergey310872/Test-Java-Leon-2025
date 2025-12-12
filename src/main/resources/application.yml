@@ -1,8 +1,8 @@
 spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/timestamp_count}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres1}
-    password: ${SPRING_DATASOURCE_PASSWORD:password1}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
     hikari:
       connection-timeout: 3000
       maximum-pool-size: 4
