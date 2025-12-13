@@ -29,7 +29,7 @@ public class DatabaseHealthcheck {
         this.lastCheckTime = LocalDateTime.now();
         this.executor = new ScheduledThreadPoolExecutor(1);
 
-        startHealthCheckMonitoring();
+//        startHealthCheckMonitoring();
     }
 
     private void startHealthCheckMonitoring() {
