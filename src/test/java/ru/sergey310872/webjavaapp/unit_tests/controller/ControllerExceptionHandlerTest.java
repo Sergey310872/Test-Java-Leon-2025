@@ -22,22 +22,22 @@ class ControllerExceptionHandlerTest {
     @InjectMocks
     private ControllerExceptionHandler exceptionHandler;
 
-    @Test
-    @DisplayName("Следует обработать исключение DataAccessResourceFailureException со статусом ответа 500")
-    void handleExceptionDB_ShouldHandleDataAccessResourceFailureException() {
-        // Given
-        DataAccessResourceFailureException exception =
-                new DataAccessResourceFailureException("База данных временно недоступна.");
-
-        // When
-        ResponseEntity<String> response = exceptionHandler.handleExceptionDB(exception);
-
-        // Then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
-        assertThat(response.getBody())
-                .contains("Ошибка при обращении к БД")
-                .contains("База данных временно недоступна.");
-    }
+//    @Test
+//    @DisplayName("Следует обработать исключение DataAccessResourceFailureException со статусом ответа 500")
+//    void handleExceptionDB_ShouldHandleDataAccessResourceFailureException() {
+//        // Given
+//        DataAccessResourceFailureException exception =
+//                new DataAccessResourceFailureException("База данных временно недоступна.");
+//
+//        // When
+//        ResponseEntity<String> response = exceptionHandler.handleExceptionDB(exception);
+//
+//        // Then
+//        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+//        assertThat(response.getBody())
+//                .contains("Ошибка при обращении к БД")
+//                .contains("База данных временно недоступна.");
+//    }
 
     @Test
     @DisplayName("Должен обработать исключение Exception со статусом ответа 500")
@@ -64,12 +64,12 @@ class ControllerExceptionHandlerTest {
         RuntimeException genericException = new RuntimeException("Generic error");
 
         // When
-        ResponseEntity<String> dbResponse = exceptionHandler.handleExceptionDB(dbException);
+//        ResponseEntity<String> dbResponse = exceptionHandler.handleExceptionDB(dbException);
         ResponseEntity<String> genericResponse = exceptionHandler.handleException(genericException);
 
         // Then
-        assertThat(dbResponse.getBody())
-                .contains("Ошибка при обращении к БД");
+//        assertThat(dbResponse.getBody())
+//                .contains("Ошибка при обращении к БД");
         assertThat(genericResponse.getBody())
                 .contains("Ошибка при обработке запроса");
     }

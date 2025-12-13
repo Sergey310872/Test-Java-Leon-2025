@@ -8,55 +8,50 @@ import org.springframework.stereotype.Service;
 import ru.sergey310872.webjavaapp.entity.TimePointEntity;
 import ru.sergey310872.webjavaapp.repository.TimestampRepository;
 
-import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeoutException;
 
 @Slf4j
 @Service
 @EnableScheduling
 public class RecordCircuitBreakerWriterService {
+    public static final Integer BUFFER_CAPACITY = 10000;
+    public static final Integer WARNING_DIFFERENCE_BUFFER_SIZE = 10;
+
     enum State {
         CLOSED, OPEN, HALF_OPEN
     }
 
     private State state = State.CLOSED;
-    private int failureCount = 0;
-    private int successCount = 0;
+    private int failureCount;
+    private int successCount;
     private final int failureThreshold = 3;
     private final int successThreshold = 2;
-//    private final long timeout = 5000;
     private final long retryTime = 5000;
     private long lastFailureTime;
 
-    public static final Integer BUFFER_CAPACITY = 10000;
-    public static final Integer WARNING_DIFFERENCE_BUFFER_SIZE = 10;
-
     private final TimestampRepository timestampRepository;
     private final BlockingQueue<TimePointEntity> pointsQueue;
-    private final DatabaseHealthcheck databaseHealthcheck;
     private Integer currentBufferSize;
 
     @Autowired
-    public RecordCircuitBreakerWriterService(TimestampRepository timestampRepository, DatabaseHealthcheck databaseHealthcheck) {
+    public RecordCircuitBreakerWriterService(TimestampRepository timestampRepository) {
         this.pointsQueue = new LinkedBlockingQueue<TimePointEntity>(BUFFER_CAPACITY);
         this.timestampRepository = timestampRepository;
-        this.databaseHealthcheck = databaseHealthcheck;
         this.currentBufferSize = 0;
     }
 
     @Scheduled(fixedRate = 1000)
     public void scheduledWriterToDB() {
-            while (!pointsQueue.isEmpty()) {
-                try {
-                    writeToDB(pointsQueue.peek());
-                    TimePointEntity timePoint = pointsQueue.poll();
-                    log.debug("    record to DB  /  {}", timePoint);
-                } catch (Exception e) {
-                }
+        while (!pointsQueue.isEmpty()) {
+            try {
+                writeToDB(pointsQueue.peek());
+                final TimePointEntity timePoint = pointsQueue.poll();
+                log.debug("    record to DB  /  {}", timePoint);
+            } catch (Exception e) {
+                log.debug("Fail record with massage: {}", e.getMessage());
             }
+        }
     }
 
     private void writeToDB(TimePointEntity point) throws Exception {
@@ -85,7 +80,7 @@ public class RecordCircuitBreakerWriterService {
             successCount++;
             if (successCount >= successThreshold) {
                 state = State.CLOSED;
-                log.info("Circuit breaker is {}", state);
+                log.info("Circuit breaker is CLOSED");
                 successCount = 0;
             }
         }
@@ -97,14 +92,11 @@ public class RecordCircuitBreakerWriterService {
 
         if (failureCount >= failureThreshold) {
             state = State.OPEN;
-//            log.info("Circuit breaker is OPEN");
         } else if (state == State.HALF_OPEN) {
             state = State.OPEN;
-//            log.info("Circuit breaker is OPEN");
         }
         log.info("Circuit breaker is {}", state);
     }
-
 
     public void put(TimePointEntity point) {
         if (pointsQueue.offer(point)) {
@@ -126,7 +118,7 @@ public class RecordCircuitBreakerWriterService {
     }
 
     private static class CircuitBreakerOpenException extends RuntimeException {
-        public CircuitBreakerOpenException(String message) {
+        private CircuitBreakerOpenException(String message) {
         }
     }
 }

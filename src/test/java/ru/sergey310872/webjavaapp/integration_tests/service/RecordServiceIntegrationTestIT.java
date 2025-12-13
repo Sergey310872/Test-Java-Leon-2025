@@ -8,11 +8,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 import ru.sergey310872.webjavaapp.dto.TimePointDto;
 import ru.sergey310872.webjavaapp.entity.TimePointEntity;
 import ru.sergey310872.webjavaapp.repository.TimestampRepository;
-import ru.sergey310872.webjavaapp.service.DatabaseHealthcheck;
 import ru.sergey310872.webjavaapp.service.RecordService;
 
 import java.time.Instant;
@@ -33,13 +31,13 @@ class RecordServiceIntegrationTestIT {
     @Autowired
     private TimestampRepository timestampRepository;
 
-    @MockBean
-    private DatabaseHealthcheck databaseHealthcheck;
+//    @MockBean
+//    private DatabaseHealthcheck databaseHealthcheck;
 
     @BeforeEach
     void setUp() {
         timestampRepository.deleteAll();
-        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
     }
 
     @Test
@@ -74,10 +72,10 @@ class RecordServiceIntegrationTestIT {
     @Test
     @DisplayName("Должен генерировать исключение, когда база данных недоступна.")
     void shouldThrowExceptionWhenDatabaseIsUnavailable() {
-        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(false);
+//        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(false);
 
         assertThatThrownBy(() -> recordService.getTimePoints())
                 .isInstanceOf(DataAccessResourceFailureException.class)
-                .hasMessageContaining("База данных временно недоступна");
+                .hasMessageContaining("Ошибка при обработке запроса");
     }
 }

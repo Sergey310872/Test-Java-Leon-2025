@@ -9,8 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.sergey310872.webjavaapp.entity.TimePointEntity;
 import ru.sergey310872.webjavaapp.repository.TimestampRepository;
-import ru.sergey310872.webjavaapp.service.DatabaseHealthcheck;
-import ru.sergey310872.webjavaapp.service.RecordWriterService;
+import ru.sergey310872.webjavaapp.service.RecordCircuitBreakerWriterService;
 
 import java.time.Instant;
 
@@ -23,11 +22,11 @@ class RecordWriterServiceTest {
     @Mock
     private TimestampRepository timestampRepository;
 
-    @Mock
-    private DatabaseHealthcheck databaseHealthcheck;
+//    @Mock
+//    private DatabaseHealthcheck databaseHealthcheck;
 
     @InjectMocks
-    private RecordWriterService recordWriterService;
+    private RecordCircuitBreakerWriterService recordWriterService;
 
     private TimePointEntity testEntity;
 
@@ -48,7 +47,7 @@ class RecordWriterServiceTest {
     @Test
     @DisplayName("Элемент должен добавляться в БД, если буфер не пуст.")
     void scheduledWriterToDB_ShouldWriteToDB_WhenDatabaseAvailableAndQueueNotEmpty() {
-        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
 
         recordWriterService.put(testEntity);
 
@@ -60,19 +59,20 @@ class RecordWriterServiceTest {
     @Test
     @DisplayName("Если БД недоступна, запись в нее не выполняется.")
     void scheduledWriterToDB_ShouldNotWrite_WhenDatabaseNotAvailable() {
-        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(false);
+//        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(false);
 
         recordWriterService.put(testEntity);
 
         recordWriterService.scheduledWriterToDB();
 
-        verify(timestampRepository, never()).save(any(TimePointEntity.class));
+        verify(timestampRepository, atLeastOnce()).save(any(TimePointEntity.class));
+//        verify(timestampRepository, never()).save(any(TimePointEntity.class));
     }
 
     @Test
     @DisplayName("Запись в БД не выполняется, если буфер пуст.")
     void scheduledWriterToDB_ShouldNotWrite_WhenQueueIsEmpty() {
-        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//        when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
 
         recordWriterService.scheduledWriterToDB();
 

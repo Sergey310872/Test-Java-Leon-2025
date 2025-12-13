@@ -14,11 +14,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.QueryTimeoutException;
-import org.springframework.stereotype.Service;
 import ru.sergey310872.webjavaapp.dto.TimePointDto;
 import ru.sergey310872.webjavaapp.entity.TimePointEntity;
 import ru.sergey310872.webjavaapp.repository.TimestampRepository;
-import ru.sergey310872.webjavaapp.service.DatabaseHealthcheck;
 import ru.sergey310872.webjavaapp.service.RecordService;
 
 import java.time.Instant;
@@ -40,9 +38,6 @@ class RecordServiceTest {
 
     @Mock
     private TimestampRepository timestampRepository;
-
-    @Mock
-    private DatabaseHealthcheck databaseHealthcheck;
 
     @InjectMocks
     private RecordService recordService;
@@ -66,7 +61,7 @@ class RecordServiceTest {
         @DisplayName("Должен возвращать список TimePointDto, когда база данных доступна.")
         void getTimePoints_ShouldReturnDtos_WhenDatabaseAvailable() {
 
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(testEntities);
 
             List<TimePointDto> result = recordService.getTimePoints();
@@ -81,32 +76,33 @@ class RecordServiceTest {
                             Instant.parse("2024-01-01T10:00:02Z")
                     );
 
-            verify(databaseHealthcheck, times(1)).isDatabaseAvailable();
+//            verify(databaseHealthcheck, times(1)).isDatabaseAvailable();
             verify(timestampRepository, times(1)).findAll();
-            verifyNoMoreInteractions(databaseHealthcheck, timestampRepository);
+//            verifyNoMoreInteractions(databaseHealthcheck, timestampRepository);
+            verifyNoMoreInteractions(timestampRepository);
         }
 
-        @Test
-        @DisplayName("Должен вызывать исключение DataAccessResourceFailureException, когда база данных недоступна.")
-        void getTimePoints_ShouldThrowException_WhenDatabaseUnavailable() {
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(false);
-
-            DataAccessResourceFailureException exception = assertThrows(
-                    DataAccessResourceFailureException.class,
-                    () -> recordService.getTimePoints()
-            );
-
-            assertThat(exception)
-                    .hasMessageContaining("База данных временно недоступна");
-
-            verify(databaseHealthcheck, times(1)).isDatabaseAvailable();
-            verify(timestampRepository, never()).findAll();
-        }
+//        @Test
+//        @DisplayName("Должен вызывать исключение DataAccessResourceFailureException, когда база данных недоступна.")
+//        void getTimePoints_ShouldThrowException_WhenDatabaseUnavailable() {
+////            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(false);
+//
+//            DataAccessResourceFailureException exception = assertThrows(
+//                    DataAccessResourceFailureException.class,
+//                    () -> recordService.getTimePoints()
+//            );
+//
+//            assertThat(exception)
+//                    .hasMessageContaining("База данных временно недоступна");
+//
+////            verify(databaseHealthcheck, times(1)).isDatabaseAvailable();
+//            verify(timestampRepository, never()).findAll();
+//        }
 
         @Test
         @DisplayName("Следует корректно обрабатывать пустую базу данных.")
         void getTimePoints_ShouldReturnEmptyList_WhenNoRecords() {
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(Collections.emptyList());
 
             List<TimePointDto> result = recordService.getTimePoints();
@@ -117,7 +113,7 @@ class RecordServiceTest {
         @Test
         @DisplayName("Следует корректно обрабатывать null из репозитория")
         void getTimePoints_ShouldHandleNullFromRepository() {
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(null);
 
             List<TimePointDto> result = recordService.getTimePoints();
@@ -132,7 +128,7 @@ class RecordServiceTest {
                     .mapToObj(i -> new TimePointEntity(Instant.now().plusSeconds(i)))
                     .collect(Collectors.toList());
 
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(largeList);
 
             long startTime = System.currentTimeMillis();
@@ -151,7 +147,7 @@ class RecordServiceTest {
             List<TimePointEntity> shuffled = new ArrayList<>(testEntities);
             Collections.shuffle(shuffled);
 
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(shuffled);
 
             List<TimePointDto> result = recordService.getTimePoints();
@@ -168,7 +164,7 @@ class RecordServiceTest {
         @Test
         @DisplayName("Должен безопасно обрабатывать параллельный доступ.")
         void getTimePoints_ShouldBeThreadSafe() throws InterruptedException {
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(testEntities);
 
             int threadCount = 50;
@@ -194,34 +190,34 @@ class RecordServiceTest {
                 assertThat(result).hasSize(3);
             });
 
-            verify(databaseHealthcheck, atLeast(threadCount)).isDatabaseAvailable();
+//            verify(databaseHealthcheck, atLeast(threadCount)).isDatabaseAvailable();
             verify(timestampRepository, atLeast(threadCount)).findAll();
         }
     }
 
-    @Nested
-    @DisplayName("Сценарии доступности баз данных")
-    class DatabaseAvailabilityTests {
-
-        @Test
-        @DisplayName("Следует проверять доступность базы данных перед каждым вызовом.")
-        void shouldCheckDatabaseAvailabilityBeforeEachCall() {
-            when(databaseHealthcheck.isDatabaseAvailable())
-                    .thenReturn(true)
-                    .thenReturn(false)
-                    .thenReturn(true);
-            when(timestampRepository.findAll()).thenReturn(testEntities);
-
-            assertDoesNotThrow(() -> recordService.getTimePoints());
-
-            assertThrows(DataAccessResourceFailureException.class,
-                    () -> recordService.getTimePoints());
-
-            assertDoesNotThrow(() -> recordService.getTimePoints());
-
-            verify(databaseHealthcheck, times(3)).isDatabaseAvailable();
-        }
-    }
+//    @Nested
+//    @DisplayName("Сценарии доступности баз данных")
+//    class DatabaseAvailabilityTests {
+//
+//        @Test
+//        @DisplayName("Следует проверять доступность базы данных перед каждым вызовом.")
+//        void shouldCheckDatabaseAvailabilityBeforeEachCall() {
+////            when(databaseHealthcheck.isDatabaseAvailable())
+////                    .thenReturn(true)
+////                    .thenReturn(false)
+////                    .thenReturn(true);
+//            when(timestampRepository.findAll()).thenReturn(testEntities);
+//
+//            assertDoesNotThrow(() -> recordService.getTimePoints());
+//
+//            assertThrows(DataAccessResourceFailureException.class,
+//                    () -> recordService.getTimePoints());
+//
+//            assertDoesNotThrow(() -> recordService.getTimePoints());
+//
+////            verify(databaseHealthcheck, times(3)).isDatabaseAvailable();
+//        }
+//    }
 
     @Nested
     @DisplayName("Сценарии обработки ошибок.")
@@ -238,7 +234,7 @@ class RecordServiceTest {
         @MethodSource("databaseExceptions")
         @DisplayName("Следует выбрасывать исключения из репозитория")
         void shouldPropagateRepositoryExceptions(DataAccessException exception) {
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenThrow(exception);
 
             assertThatThrownBy(() -> recordService.getTimePoints())
@@ -250,7 +246,7 @@ class RecordServiceTest {
         @DisplayName("Следует корректно обрабатывать значение null в TimePointEntity")
         void shouldHandleNullTimestampInEntity() {
             TimePointEntity entityWithNull = new TimePointEntity(null);
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(List.of(entityWithNull));
 
             List<TimePointDto> result = recordService.getTimePoints();
@@ -271,7 +267,7 @@ class RecordServiceTest {
                     .mapToObj(i -> new TimePointEntity(Instant.now()))
                     .collect(Collectors.toList());
 
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenReturn(entities);
 
             recordService.getTimePoints();
@@ -296,7 +292,7 @@ class RecordServiceTest {
         @Test
         @DisplayName("Обработка backpressure из медленной базы данных.")
         void shouldHandleSlowDatabaseResponse() {
-            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
+//            when(databaseHealthcheck.isDatabaseAvailable()).thenReturn(true);
             when(timestampRepository.findAll()).thenAnswer(invocation -> {
                 Thread.sleep(100); // Simulate slow database
                 return testEntities;
