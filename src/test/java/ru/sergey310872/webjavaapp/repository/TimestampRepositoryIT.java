@@ -1,4 +1,4 @@
-package ru.sergey310872.webjavaapp.integration_tests.repository;
+package ru.sergey310872.webjavaapp.repository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -8,7 +8,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
 import ru.sergey310872.webjavaapp.entity.TimePointEntity;
-import ru.sergey310872.webjavaapp.repository.TimestampRepository;
 
 import java.time.Instant;
 import java.util.List;
@@ -19,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @ActiveProfiles("test")
 @DisplayName("TimestampRepository Integration Tests")
-class TimestampRepositoryTestIT {
+class TimestampRepositoryIT {
 
     @Autowired
     private TestEntityManager entityManager;
@@ -34,14 +33,14 @@ class TimestampRepositoryTestIT {
     void setUp() {
         entityManager.clear();
 
-        testEntity1 = new TimePointEntity(Instant.parse("2024-01-01T10:00:00Z"));
-        testEntity2 = new TimePointEntity(Instant.parse("2024-01-01T10:00:01Z"));
+        testEntity1 = new TimePointEntity(Instant.parse("2025-01-01T10:00:00Z"));
+        testEntity2 = new TimePointEntity(Instant.parse("2025-01-01T10:00:01Z"));
 
         timestampRepository.deleteAll();
     }
 
     @Test
-    @DisplayName("Сохранение и получение timePoint")
+    @DisplayName("Сохранение и получение TimePoint")
     void shouldSaveAndRetrieveTimePoint() {
         TimePointEntity saved = timestampRepository.save(testEntity1);
         entityManager.flush();
@@ -56,7 +55,7 @@ class TimestampRepositoryTestIT {
     }
 
     @Test
-    @DisplayName("Получение всех timePoint")
+    @DisplayName("Получение всех TimePoint")
     void shouldFindAllTimePoints() {
         timestampRepository.save(testEntity1);
         timestampRepository.save(testEntity2);
@@ -89,11 +88,11 @@ class TimestampRepositoryTestIT {
     }
 
     @Test
-    @DisplayName("Получение timePoints в хронологическом порядке.")
+    @DisplayName("Получение TimePoints в хронологическом порядке.")
     void shouldRetrieveInChronologicalOrder() {
-        TimePointEntity late = new TimePointEntity(Instant.parse("2024-01-01T10:00:10Z"));
-        TimePointEntity early = new TimePointEntity(Instant.parse("2024-01-01T10:00:00Z"));
-        TimePointEntity middle = new TimePointEntity(Instant.parse("2024-01-01T10:00:05Z"));
+        TimePointEntity late = new TimePointEntity(Instant.parse("2025-01-01T10:00:10Z"));
+        TimePointEntity early = new TimePointEntity(Instant.parse("2025-01-01T10:00:00Z"));
+        TimePointEntity middle = new TimePointEntity(Instant.parse("2025-01-01T10:00:05Z"));
 
         timestampRepository.saveAll(List.of(late, early, middle));
         entityManager.flush();

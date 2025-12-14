@@ -13,11 +13,11 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 public class ScheduledWriterTimestamp {
-    private final RecordWriterService recordWriterService;
+    private final RecordCircuitBreakerWriterService recordWriterService;
     private final ScheduledExecutorService executor;
 
     @Autowired
-    public ScheduledWriterTimestamp(RecordWriterService recordWriterService) {
+    public ScheduledWriterTimestamp(RecordCircuitBreakerWriterService recordWriterService) {
         this.recordWriterService = recordWriterService;
         this.executor = new ScheduledThreadPoolExecutor(1);
 
