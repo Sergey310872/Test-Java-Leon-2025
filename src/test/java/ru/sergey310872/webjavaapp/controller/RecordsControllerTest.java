@@ -1,4 +1,4 @@
-package ru.sergey310872.webjavaapp.unit_tests.controller;
+package ru.sergey310872.webjavaapp.controller;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,7 +12,6 @@ import org.mockito.quality.Strictness;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import ru.sergey310872.webjavaapp.controller.RecordsController;
 import ru.sergey310872.webjavaapp.dto.TimePointDto;
 import ru.sergey310872.webjavaapp.service.RecordService;
 
@@ -41,22 +40,19 @@ class RecordsControllerTest {
     @BeforeEach
     void setUp() {
         testTimePoints = Arrays.asList(
-                new TimePointDto(Instant.parse("2024-01-01T10:00:00Z")),
-                new TimePointDto(Instant.parse("2024-01-01T10:00:01Z")),
-                new TimePointDto(Instant.parse("2024-01-01T10:00:02Z"))
+                new TimePointDto(Instant.parse("2025-01-01T10:00:00Z")),
+                new TimePointDto(Instant.parse("2025-01-01T10:00:01Z")),
+                new TimePointDto(Instant.parse("2025-01-01T10:00:02Z"))
         );
     }
 
     @Test
     @DisplayName("Должен вернуться статус ответа 200 OK со списком TimePoints")
     void getRecords_ShouldReturnOkWithTimePoints_WhenServiceReturnsData() {
-        // Given
         when(recordService.getTimePoints()).thenReturn(testTimePoints);
 
-        // When
         ResponseEntity<List<TimePointDto>> response = recordsController.getRecords();
 
-        // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody())
                 .isNotNull()
@@ -69,13 +65,10 @@ class RecordsControllerTest {
     @Test
     @DisplayName("Должен вернуться статус ответа  200 OK с пустым списком, когда записей ещё нет.")
     void getRecords_ShouldReturnOkWithEmptyList_WhenServiceReturnsEmptyList() {
-        // Given
         when(recordService.getTimePoints()).thenReturn(Collections.emptyList());
 
-        // When
         ResponseEntity<List<TimePointDto>> response = recordsController.getRecords();
 
-        // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody())
                 .isNotNull()
@@ -87,12 +80,10 @@ class RecordsControllerTest {
     @Test
     @DisplayName("Проверяем на исключение DataAccessResourceFailureException")
     void getRecords_ShouldPropagateException_WhenServiceThrowsDataAccessException() {
-        // Given
         DataAccessResourceFailureException expectedException =
                 new DataAccessResourceFailureException("База данных временно недоступна.");
         when(recordService.getTimePoints()).thenThrow(expectedException);
 
-        // When & Then
         DataAccessResourceFailureException thrown = assertThrows(
                 DataAccessResourceFailureException.class,
                 () -> recordsController.getRecords()

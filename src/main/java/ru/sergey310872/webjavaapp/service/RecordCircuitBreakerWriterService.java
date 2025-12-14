@@ -17,6 +17,9 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class RecordCircuitBreakerWriterService {
     public static final Integer BUFFER_CAPACITY = 10000;
     public static final Integer WARNING_DIFFERENCE_BUFFER_SIZE = 10;
+    public static final int FAILURE_THRESHOLD = 3;
+    public static final int SUCCESS_THRESHOLD = 2;
+    public static final long TIMEOUT = 5000;
 
     enum State {
         CLOSED, OPEN, HALF_OPEN
@@ -25,9 +28,6 @@ public class RecordCircuitBreakerWriterService {
     private State state = State.CLOSED;
     private int failureCount;
     private int successCount;
-    private final int failureThreshold = 3;
-    private final int successThreshold = 2;
-    private final long retryTime = 5000;
     private long lastFailureTime;
 
     private final TimestampRepository timestampRepository;
@@ -54,9 +54,9 @@ public class RecordCircuitBreakerWriterService {
         }
     }
 
-    private void writeToDB(TimePointEntity point) throws Exception {
+    protected void writeToDB(TimePointEntity point) throws Exception {
         if (state == State.OPEN) {
-            if (System.currentTimeMillis() - lastFailureTime > retryTime) {
+            if (System.currentTimeMillis() - lastFailureTime > TIMEOUT) {
                 state = State.HALF_OPEN;
                 log.info("Circuit breaker is HALF_OPEN");
             } else {
@@ -78,7 +78,7 @@ public class RecordCircuitBreakerWriterService {
         failureCount = 0;
         if (state == State.HALF_OPEN) {
             successCount++;
-            if (successCount >= successThreshold) {
+            if (successCount >= SUCCESS_THRESHOLD) {
                 state = State.CLOSED;
                 log.info("Circuit breaker is CLOSED");
                 successCount = 0;
@@ -90,7 +90,7 @@ public class RecordCircuitBreakerWriterService {
         failureCount++;
         lastFailureTime = System.currentTimeMillis();
 
-        if (failureCount >= failureThreshold) {
+        if (failureCount >= FAILURE_THRESHOLD) {
             state = State.OPEN;
         } else if (state == State.HALF_OPEN) {
             state = State.OPEN;
